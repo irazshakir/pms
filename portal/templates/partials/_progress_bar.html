@@ -1,0 +1,9 @@
+<div class="progress portal-progress" role="progressbar" aria-valuenow="{{ project.progress_percent|default:0 }}" aria-valuemin="0" aria-valuemax="100">
+    <div
+        class="progress-bar {% if project.progress_percent == 100 %}bg-success{% else %}bg-primary{% endif %}"
+        id="project-progress-bar"
+        style="width: {{ project.progress_percent|default:0 }}%"
+    >
+        {{ project.progress_percent|default:0 }}%
+    </div>
+</div>

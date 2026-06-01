@@ -1,0 +1,75 @@
+<nav class="navbar navbar-expand-lg navbar-dark portal-navbar mb-0">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% if is_portal_admin %}{% url 'portal:admin_dashboard' %}{% elif is_portal_student %}{% url 'portal:student_dashboard' %}{% else %}/{% endif %}">
+            <i class="bi bi-kanban-fill"></i>
+            <span>Project Management</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#portalNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="portalNav">
+            {% if is_portal_admin %}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:admin_dashboard' %}">
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:proposals_list' %}">
+                        <i class="bi bi-file-earmark-text me-1"></i>Proposals
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:projects_overview' %}">
+                        <i class="bi bi-kanban me-1"></i>Projects
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:students_list' %}">
+                        <i class="bi bi-people me-1"></i>Students
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:student_create' %}">
+                        <i class="bi bi-person-plus me-1"></i>Create Student
+                    </a>
+                </li>
+            </ul>
+            {% elif is_portal_student %}
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:student_dashboard' %}">
+                        <i class="bi bi-house me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:student_proposal' %}">
+                        <i class="bi bi-file-earmark-plus me-1"></i>My Proposal
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:student_project' %}">
+                        <i class="bi bi-kanban me-1"></i>My Project
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                {% include "partials/_notifications.html" %}
+                <li class="nav-item">
+                    <span class="nav-link text-white-50">
+                        <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'portal:logout' %}">
+                        <i class="bi bi-box-arrow-right me-1"></i>Logout
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,53 @@
+{% if user.is_authenticated %}
+<li class="nav-item dropdown portal-notifications-dropdown">
+    <a
+        class="nav-link position-relative dropdown-toggle"
+        href="#"
+        role="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Notifications"
+    >
+        <i class="bi bi-bell-fill"></i>
+        {% if unread_notification_count %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+        {% endif %}
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end shadow portal-notifications-menu">
+        <li class="dropdown-header d-flex justify-content-between align-items-center">
+            <span>Notifications</span>
+            {% if unread_notification_count %}
+            <span class="badge bg-primary rounded-pill">{{ unread_notification_count }} new</span>
+            {% endif %}
+        </li>
+        {% if recent_notifications %}
+        {% for notification in recent_notifications %}
+        <li>
+            <a
+                class="dropdown-item notification-link py-2 {% if not notification.is_read %}notification-unread{% endif %}"
+                href="{{ notification.link|default:'#' }}"
+                data-notification-id="{{ notification.pk }}"
+                data-mark-read-url="{% url 'portal:notification_mark_read' notification.pk %}"
+            >
+                <span class="d-block notification-message">{{ notification.message }}</span>
+                <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+            </a>
+        </li>
+        {% endfor %}
+        {% else %}
+        <li>
+            <span class="dropdown-item-text text-muted py-3 text-center">No notifications yet</span>
+        </li>
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a
+                class="dropdown-item text-center text-primary fw-semibold"
+                href="{% if is_portal_admin %}{% url 'portal:admin_notifications' %}{% else %}{% url 'portal:student_notifications' %}{% endif %}"
+            >
+                View all notifications
+            </a>
+        </li>
+    </ul>
+</li>
+{% endif %}

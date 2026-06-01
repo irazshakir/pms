@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Proposal Status{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb portal-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'portal:student_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Proposal Status</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h1 class="page-title">{{ proposal.title }}</h1>
+            <p class="page-subtitle mb-0">Submitted {{ proposal.submitted_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <span class="status-badge status-{{ proposal.status }} status-badge-lg">
+            {{ proposal.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card portal-card">
+            <div class="card-body p-4">
+                <h2 class="h6 text-muted text-uppercase mb-3">Your submission</h2>
+                <p class="proposal-description mb-0">{{ proposal.description|linebreaksbr }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        {% if proposal.status == 'pending' %}
+        <div class="card portal-card border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-hourglass-split text-warning display-6"></i>
+                <p class="mt-3 mb-0 fw-semibold">Under review</p>
+                <p class="small text-muted">An administrator will approve or reject your proposal.</p>
+            </div>
+        </div>
+        {% elif proposal.status == 'approved' %}
+        <div class="card portal-card border-success">
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-check-circle-fill text-success display-6"></i>
+                    <p class="mt-2 mb-0 fw-semibold">Approved</p>
+                </div>
+                {% if project %}
+                <p class="small text-muted text-center mb-2">Progress: <strong>{{ project.progress_percent }}%</strong></p>
+                {% include "partials/_progress_bar.html" with project=project %}
+                <a href="{% url 'portal:student_project' %}" class="btn btn-portal-primary w-100 mt-3">
+                    <i class="bi bi-kanban me-1"></i>Manage tasks
+                </a>
+                {% else %}
+                <p class="small text-muted text-center mb-0">Project workspace is being set up.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% elif proposal.status == 'rejected' %}
+        <div class="card portal-card border-danger">
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-x-circle-fill text-danger display-6"></i>
+                    <p class="mt-2 mb-0 fw-semibold">Rejected</p>
+                </div>
+                {% if proposal.admin_note %}
+                <div class="alert alert-warning small mb-3">
+                    <strong>Admin feedback:</strong><br>
+                    {{ proposal.admin_note|linebreaksbr }}
+                </div>
+                {% endif %}
+                <a href="{% url 'portal:student_proposal' %}" class="btn btn-portal-primary w-100">
+                    Submit a new proposal
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if proposal.reviewed_at %}
+        <p class="text-muted small mt-3 text-center">
+            Reviewed {{ proposal.reviewed_at|date:"M d, Y H:i" }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

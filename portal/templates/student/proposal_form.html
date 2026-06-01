@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Proposal{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb portal-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'portal:student_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Submit Proposal</li>
+        </ol>
+    </nav>
+    <h1 class="page-title">Submit Project Proposal</h1>
+    <p class="page-subtitle">Describe your project for administrator review.</p>
+</div>
+
+{% if latest_rejected %}
+<div class="alert alert-warning">
+    <strong>Previous proposal rejected:</strong> {{ latest_rejected.title }}
+    {% if latest_rejected.admin_note %}
+    <hr class="my-2">
+    <span class="small">{{ latest_rejected.admin_note }}</span>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card portal-card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">Project title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_description" class="form-label">Description <span class="text-danger">*</span></label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Include objectives, scope, and expected outcomes.</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-portal-primary">
+                            <i class="bi bi-send me-1"></i>Submit Proposal
+                        </button>
+                        <a href="{% url 'portal:student_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

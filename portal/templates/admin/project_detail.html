@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Project — {{ proposal.title }}{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb portal-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'portal:admin_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'portal:projects_overview' %}">Projects</a></li>
+            <li class="breadcrumb-item active">Detail</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1 class="page-title">{{ proposal.title }}</h1>
+            <p class="page-subtitle mb-0">
+                Student: <strong>{{ student_user.username }}</strong>
+                {% if student_user.get_full_name %}({{ student_user.get_full_name }}){% endif %}
+            </p>
+        </div>
+        <span class="status-badge status-{{ project.status }} status-badge-lg">
+            {{ project.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="bi bi-percent"></i>
+            </div>
+            <div>
+                <p class="stat-label">Progress</p>
+                <p class="stat-value" id="admin-progress-percent">{{ project.progress_percent }}%</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-check2-square"></i>
+            </div>
+            <div>
+                <p class="stat-label">Tasks completed</p>
+                <p class="stat-value">{{ completed_count }} / {{ tasks|length }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-secondary-subtle text-secondary">
+                <i class="bi bi-calendar3"></i>
+            </div>
+            <div>
+                <p class="stat-label">Proposal submitted</p>
+                <p class="stat-value" style="font-size: 1rem;">{{ proposal.submitted_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card portal-card mb-4">
+    <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Overall progress</h2>
+        {% include "partials/_progress_bar.html" with project=project %}
+        <p class="small text-muted mt-2 mb-0" id="admin-progress-summary">
+            {{ completed_count }} of {{ tasks|length }} task{{ tasks|length|pluralize }} completed
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card portal-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0"><i class="bi bi-list-check me-2 text-primary"></i>Task breakdown</h2>
+                <span class="badge bg-light text-dark">Read-only</span>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if tasks %}
+                <div class="table-responsive">
+                    <table class="table portal-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Task</th>
+                                <th>Deadline</th>
+                                <th>Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr class="{% if task.is_completed %}table-success{% elif task.deadline < today %}table-danger{% endif %}">
+                                <td>
+                                    {% if task.is_completed %}
+                                    <span class="badge bg-success">Done</span>
+                                    {% elif task.deadline < today %}
+                                    <span class="badge bg-danger">Overdue</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong {% if task.is_completed %}class="text-decoration-line-through text-muted"{% endif %}>
+                                        {{ task.title }}
+                                    </strong>
+                                    {% if task.description %}
+                                    <br><small class="text-muted">{{ task.description|truncatewords:12 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ task.deadline|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if task.completed_at %}
+                                    {{ task.completed_at|date:"M d, Y H:i" }}
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <p class="mb-0 text-muted">The student has not added any tasks yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card portal-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h2 class="h6 text-uppercase text-muted mb-0">Proposal summary</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <p class="proposal-description small">{{ proposal.description|truncatewords:60 }}</p>
+                <hr>
+                <p class="small mb-1"><strong>Email:</strong> {{ student_user.email }}</p>
+                {% if proposal.student.student_id %}
+                <p class="small mb-1"><strong>Student ID:</strong> {{ proposal.student.student_id }}</p>
+                {% endif %}
+                {% if proposal.reviewed_by %}
+                <p class="small mb-0 text-muted">
+                    Approved by {{ proposal.reviewed_by.username }}
+                    {% if proposal.reviewed_at %}· {{ proposal.reviewed_at|date:"M d, Y" }}{% endif %}
+                </p>
+                {% endif %}
+                <a href="{% url 'portal:proposal_review' proposal.pk %}" class="btn btn-outline-primary btn-sm w-100 mt-3">
+                    View full proposal
+                </a>
+                {% if can_submit_feedback %}
+                <a href="{% url 'portal:feedback_form' project.pk %}" class="btn btn-portal-primary btn-sm w-100 mt-2">
+                    <i class="bi bi-chat-square-text me-1"></i>Submit feedback
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if feedback %}
+        <div class="card portal-card mt-3 border-success">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h2 class="h6 text-uppercase text-success mb-0"><i class="bi bi-chat-quote me-1"></i>Your feedback</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if feedback.rating %}
+                <p class="mb-2">
+                    <span class="feedback-rating">
+                        {% for i in "12345" %}
+                        <i class="bi {% if forloop.counter <= feedback.rating %}bi-star-fill text-warning{% else %}bi-star text-muted{% endif %}"></i>
+                        {% endfor %}
+                    </span>
+                    <span class="small text-muted ms-1">{{ feedback.rating }}/5</span>
+                </p>
+                {% endif %}
+                <p class="mb-2">{{ feedback.comment|linebreaksbr }}</p>
+                <p class="small text-muted mb-0">
+                    By {{ feedback.admin.username }} · {{ feedback.created_at|date:"M d, Y H:i" }}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

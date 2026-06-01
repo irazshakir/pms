@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}My Project — Tasks{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb portal-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'portal:student_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">My Project</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1 class="page-title">{{ proposal.title }}</h1>
+            <p class="page-subtitle mb-0">Manage tasks and track your project progress.</p>
+        </div>
+        <span class="status-badge status-{{ project.status }} status-badge-lg" id="project-status-badge">
+            {{ project.get_status_display }}
+        </span>
+    </div>
+</div>
+
+{% if project.status == 'completed' and not feedback %}
+<div class="alert alert-success mb-4">
+    <i class="bi bi-trophy me-1"></i>
+    <strong>Congratulations!</strong> All tasks are complete. Your administrator will review and send feedback soon.
+</div>
+{% elif feedback %}
+<div class="alert alert-info mb-4">
+    <i class="bi bi-chat-quote me-1"></i>
+    <strong>Feedback received.</strong>
+    <a href="{% url 'portal:student_dashboard' %}">View on your dashboard</a>.
+</div>
+{% endif %}
+
+<div class="card portal-card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h6 text-muted text-uppercase mb-0">Overall progress</h2>
+            <span class="fw-semibold text-primary" id="progress-percent-label">{{ project.progress_percent }}%</span>
+        </div>
+        {% include "partials/_progress_bar.html" with project=project %}
+        <p class="small text-muted mt-2 mb-0" id="progress-summary">
+            {{ tasks|length }} task{{ tasks|length|pluralize }} — {{ completed_count }} completed
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card portal-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h2 class="h5 mb-0"><i class="bi bi-list-check me-2 text-primary"></i>Tasks</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if tasks %}
+                <div class="task-list">
+                    {% for task in tasks %}
+                    <div class="task-item {% if task.is_completed %}task-item-done{% elif task.deadline < today %}task-item-overdue{% endif %}" id="task-item-{{ task.pk }}" data-task-id="{{ task.pk }}">
+                        <div class="d-flex gap-3 align-items-start">
+                            <form method="post" action="{% url 'portal:task_toggle' task.pk %}" class="m-0 task-toggle-form" data-task-id="{{ task.pk }}">
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm task-check-btn {% if task.is_completed %}btn-success{% else %}btn-outline-secondary{% endif %}"
+                                    title="{% if task.is_completed %}Mark incomplete{% else %}Mark complete{% endif %}"
+                                >
+                                    <i class="bi task-check-icon {% if task.is_completed %}bi-check-lg{% else %}bi-circle{% endif %}"></i>
+                                </button>
+                            </form>
+                            <div class="flex-grow-1">
+                                <h3 class="h6 mb-1 task-title {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
+                                    {{ task.title }}
+                                </h3>
+                                {% if task.description %}
+                                <p class="small text-muted mb-2">{{ task.description }}</p>
+                                {% endif %}
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                    <span class="task-deadline-badge {% if task.deadline < today and not task.is_completed %}task-deadline-overdue{% endif %}">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        Due {{ task.deadline|date:"M d, Y" }}
+                                    </span>
+                                    {% if task.is_completed and task.completed_at %}
+                                    <span class="small text-success">
+                                        <i class="bi bi-check-circle me-1"></i>Done {{ task.completed_at|date:"M d, Y" }}
+                                    </span>
+                                    {% elif task.deadline < today %}
+                                    <span class="small text-danger fw-semibold">Overdue</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <form method="post" action="{% url 'portal:task_delete' task.pk %}" class="m-0" onsubmit="return confirm('Delete this task?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete task">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-clipboard-plus empty-state-icon"></i>
+                    <p class="mb-0">No tasks yet. Add your first task using the form.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card portal-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h2 class="h5 mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Add task</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_task">
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_deadline" class="form-label">Deadline <span class="text-danger">*</span></label>
+                        {{ form.deadline }}
+                        {% if form.deadline.errors %}
+                        <div class="invalid-feedback d-block">{{ form.deadline.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Must be today or a future date.</div>
+                    </div>
+                    <button type="submit" class="btn btn-portal-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i>Add Task
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% load static %}
+<script src="{% static 'js/progress.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Proposals{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Proposals</h1>
+    <p class="page-subtitle">Review and approve or reject student project proposals.</p>
+</div>
+
+<ul class="nav nav-pills portal-filter-pills mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" href="?status=pending">
+            Pending <span class="badge bg-warning text-dark ms-1">{{ counts.pending }}</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}" href="?status=approved">
+            Approved <span class="badge bg-secondary ms-1">{{ counts.approved }}</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}" href="?status=rejected">
+            Rejected <span class="badge bg-secondary ms-1">{{ counts.rejected }}</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" href="?status=all">
+            All <span class="badge bg-secondary ms-1">{{ counts.all }}</span>
+        </a>
+    </li>
+</ul>
+
+<div class="card portal-card">
+    <div class="card-body p-0">
+        {% if proposals %}
+        <div class="table-responsive">
+            <table class="table table-hover portal-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Student</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proposal in proposals %}
+                    <tr>
+                        <td><strong>{{ proposal.title }}</strong></td>
+                        <td>{{ proposal.student.user.username }}</td>
+                        <td>
+                            <span class="status-badge status-{{ proposal.status }}">
+                                {{ proposal.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ proposal.submitted_at|date:"M d, Y H:i" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'portal:proposal_review' proposal.pk %}" class="btn btn-sm btn-outline-primary">
+                                {% if proposal.status == 'pending' %}Review{% else %}View{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox empty-state-icon"></i>
+            <p class="mb-0">No proposals in this category.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

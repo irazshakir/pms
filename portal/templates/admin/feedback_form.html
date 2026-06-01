@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Feedback{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb portal-breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'portal:admin_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'portal:projects_overview' %}">Projects</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'portal:project_detail' project.pk %}">{{ proposal.title|truncatechars:30 }}</a></li>
+            <li class="breadcrumb-item active">Feedback</li>
+        </ol>
+    </nav>
+    <h1 class="page-title">Submit Project Feedback</h1>
+    <p class="page-subtitle">
+        Student: <strong>{{ student_user.username }}</strong> — Project: <strong>{{ proposal.title }}</strong>
+    </p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-1"></i>
+            This project is <strong>100% complete</strong>. Your feedback will be sent to the student.
+        </div>
+
+        <div class="card portal-card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_rating" class="form-label">Rating (optional)</label>
+                        {{ form.rating }}
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_comment" class="form-label">Feedback <span class="text-danger">*</span></label>
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                        <div class="invalid-feedback d-block">{{ form.comment.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-portal-primary">
+                            <i class="bi bi-send me-1"></i>Send Feedback
+                        </button>
+                        <a href="{% url 'portal:project_detail' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

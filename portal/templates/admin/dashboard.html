@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-subtitle">Overview of students, proposals, and project progress.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <p class="stat-label">Students</p>
+                <p class="stat-value">{{ student_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card {% if pending_proposals == 0 %}stat-card-muted{% endif %}">
+            <div class="stat-icon {% if pending_proposals %}bg-warning-subtle text-warning{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div>
+                <p class="stat-label">Pending Proposals</p>
+                <p class="stat-value">{{ pending_proposals }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-folder-check"></i>
+            </div>
+            <div>
+                <p class="stat-label">Active Projects</p>
+                <p class="stat-value">{{ active_projects }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="bi bi-trophy"></i>
+            </div>
+            <div>
+                <p class="stat-label">Completed</p>
+                <p class="stat-value">{{ completed_projects }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if awaiting_feedback %}
+<div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-0">
+    <span>
+        <i class="bi bi-chat-square-text me-1"></i>
+        <strong>{{ awaiting_feedback }}</strong> completed project{{ awaiting_feedback|pluralize }} awaiting your feedback.
+    </span>
+    <a href="{% url 'portal:projects_overview' %}?status=completed" class="btn btn-sm btn-portal-primary">Review projects</a>
+</div>
+{% endif %}
+
+<div class="card portal-card mt-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Quick actions</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'portal:proposals_list' %}?status=pending" class="btn btn-portal-primary">
+                <i class="bi bi-inbox me-1"></i>Review Proposals
+                {% if pending_proposals %}<span class="badge bg-light text-primary ms-1">{{ pending_proposals }}</span>{% endif %}
+            </a>
+            <a href="{% url 'portal:projects_overview' %}" class="btn btn-outline-primary">
+                <i class="bi bi-kanban me-1"></i>All Projects
+            </a>
+            <a href="{% url 'portal:student_create' %}" class="btn btn-outline-primary">
+                <i class="bi bi-person-plus me-1"></i>Create Student
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card portal-card mt-4">
+    <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-bar-chart me-2 text-primary"></i>Recent student projects</h2>
+        <a href="{% url 'portal:projects_overview' %}" class="btn btn-sm btn-outline-primary">View all</a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_projects %}
+        <div class="table-responsive">
+            <table class="table table-hover portal-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Project</th>
+                        <th style="min-width: 140px;">Progress</th>
+                        <th>Status</th>
+                        <th>Last activity</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in recent_projects %}
+                    <tr>
+                        <td><strong>{{ project.proposal.student.user.username }}</strong></td>
+                        <td>{{ project.proposal.title|truncatechars:40 }}</td>
+                        <td>{% include "partials/_progress_bar.html" with project=project %}</td>
+                        <td>
+                            <span class="status-badge status-{{ project.status }}">{{ project.get_status_display }}</span>
+                        </td>
+                        <td class="small text-muted">{{ project.last_activity|date:"M d, Y H:i" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'portal:project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+            <p class="mb-0 text-muted">No projects yet. Approve a proposal to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

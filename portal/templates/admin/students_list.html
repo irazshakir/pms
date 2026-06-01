@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+        <h1 class="page-title">Students</h1>
+        <p class="page-subtitle">All student accounts created by administrators.</p>
+    </div>
+    <a href="{% url 'portal:student_create' %}" class="btn btn-portal-primary">
+        <i class="bi bi-person-plus me-1"></i>Create Student
+    </a>
+</div>
+
+<div class="card portal-card">
+    <div class="card-body p-0">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover portal-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Student ID</th>
+                        <th>Created by</th>
+                        <th>Created at</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in students %}
+                    <tr>
+                        <td><strong>{{ profile.user.username }}</strong></td>
+                        <td>{{ profile.user.get_full_name|default:"—" }}</td>
+                        <td>{{ profile.user.email }}</td>
+                        <td>{{ profile.student_id|default:"—" }}</td>
+                        <td>{{ profile.created_by.username|default:"—" }}</td>
+                        <td>{{ profile.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-people empty-state-icon"></i>
+            <p class="mb-2">No students yet.</p>
+            <a href="{% url 'portal:student_create' %}" class="btn btn-portal-primary btn-sm">
+                Create the first student account
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

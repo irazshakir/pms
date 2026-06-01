@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Student Projects{% endblock %}
+{% block body_class %}portal-app{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">All Student Projects</h1>
+    <p class="page-subtitle">Monitor progress, activity, and feedback status across every student.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card stat-card-sm">
+            <p class="stat-label mb-0">Total</p>
+            <p class="stat-value mb-0">{{ counts.all }}</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card stat-card-sm">
+            <p class="stat-label mb-0">Active</p>
+            <p class="stat-value mb-0">{{ counts.active }}</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card stat-card-sm">
+            <p class="stat-label mb-0">Completed</p>
+            <p class="stat-value mb-0">{{ counts.completed }}</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card stat-card-sm {% if counts.awaiting_feedback %}border-warning{% endif %}">
+            <p class="stat-label mb-0">Awaiting feedback</p>
+            <p class="stat-value mb-0">{{ counts.awaiting_feedback }}</p>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card portal-card mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="search-q" class="form-label">Search student or project</label>
+                <input
+                    type="search"
+                    class="form-control"
+                    id="search-q"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Username, name, email, or project title..."
+                >
+            </div>
+            <div class="col-md-4">
+                <label class="form-label d-block">Status filter</label>
+                <ul class="nav nav-pills portal-filter-pills mb-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" href="?status=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">All</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'active' %}active{% endif %}" href="?status=active{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Active</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if status_filter == 'completed' %}active{% endif %}" href="?status=completed{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Completed</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-portal-primary w-100">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card portal-card">
+    <div class="card-body p-0">
+        {% if projects %}
+        <div class="table-responsive">
+            <table class="table table-hover portal-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Project</th>
+                        <th style="min-width: 160px;">Progress</th>
+                        <th>Tasks</th>
+                        <th>Status</th>
+                        <th>Last activity</th>
+                        <th>Feedback</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <strong>{{ project.proposal.student.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">{{ project.proposal.student.user.get_full_name|default:project.proposal.student.user.email }}</small>
+                        </td>
+                        <td>{{ project.proposal.title }}</td>
+                        <td>{% include "partials/_progress_bar.html" with project=project %}</td>
+                        <td>
+                            {{ project.completed_task_count }}/{{ project.total_task_count }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ project.status }}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="small text-muted">{{ project.last_activity|date:"M d, Y H:i" }}</td>
+                        <td>
+                            {% if project.feedback %}
+                            <span class="badge bg-success">Submitted</span>
+                            {% elif project.status == 'completed' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'portal:project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">Details</a>
+                            {% if project.status == 'completed' and not project.feedback %}
+                            <a href="{% url 'portal:feedback_form' project.pk %}" class="btn btn-sm btn-portal-primary">Feedback</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-search empty-state-icon"></i>
+            <p class="mb-0">
+                {% if search_query %}No projects match your search.{% else %}No projects in this category.{% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
